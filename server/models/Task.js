@@ -1,24 +1,20 @@
 const mongoose = require('mongoose');
 
-// This is the "Blueprint" for every task you save
-const TaskSchema = new mongoose.Schema({
-    title: {
-        type: String,
-        required: [true, 'Please add a task title'],
-        trim: true
-    },
-    description: {
-        type: String,
-        default: ''
-    },
-    completed: {
-        type: Boolean,
-        default: false
-    },
-    createdAt: {
+const taskSchema = new mongoose.Schema({
+    title: { type: String, required: true },
+    completed: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now },
+    // ADD THIS:
+    dueDate: {
         type: Date,
-        default: Date.now
+        validate: {
+            validator: function(v) {
+                // Returns true if the date is today or in the future
+                return !v || v >= new Date().setHours(0, 0, 0, 0);
+            },
+            message: 'Due date cannot be in the past!'
+        }
     }
 });
 
-module.exports = mongoose.model('Task', TaskSchema);
+module.exports = mongoose.model('Task', taskSchema);
